@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>App Corner & Goal</title>
+<title>App Corner &amp; Goal</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1d6b45">
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
@@ -15,32 +15,38 @@ main{max-width:640px;margin:auto;padding:0 14px 100px}
 [hidden]{display:none!important}
 .box,.bx{background:var(--card);border-radius:14px;padding:14px;margin:12px 0}
 .card{border:2px solid #9fd3b0;border-top:5px solid var(--flag)}
+.card.goal{border-top-color:#2563c9}
 .top,.riga2{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .vs{display:grid;grid-template-columns:1fr 125px 1fr;align-items:center;margin:12px 0;text-align:center}
-.ring{width:125px;height:125px;border-radius:50%;background:conic-gradient(#8fd3a5 calc(var(--p)*1%),#8883 0);display:grid;place-items:center;margin:auto}
+.ring{width:125px;height:125px;border-radius:50%;--c:#f2a3a3;background:conic-gradient(var(--c) calc(var(--p)*1%),#8883 0);display:grid;place-items:center;margin:auto}
+.ring.alta{--c:#8fd3a5}.ring.media{--c:#ffd27d}
 .ring>div{width:102px;height:102px;border-radius:50%;background:var(--card);display:grid;place-content:center}
 table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
 td,th{padding:5px 3px;text-align:center;border-bottom:1px solid #8883}
 th:first-child{text-align:left}
 .c1,.r1{background:#f59e4233}.c2,.r2{background:#3b82d633}
 button,select,input,.btn{font:600 15px system-ui;border:1px solid var(--pitch);border-radius:8px;padding:8px 10px;background:var(--card);color:var(--ink);margin:3px 2px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid #8884;padding:5px 2px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid #8884;padding:5px 2px;z-index:10}
 nav button{flex:1;border:0;background:none;padding:4px 0;font-size:11px;margin:0}
 nav button span{display:block;font-size:18px}
-nav button[aria-current=page]{background:#c9ead0;color:#14382a}
+nav button[aria-current=page]{background:#c9ead0;color:#14382a;border-radius:10px}
 #testa{margin:0 -14px 10px;padding:14px;background:#1d6b45;color:#fff}
-.tag{padding:3px 8px;border-radius:6px;font-size:12px;background:#ffe2b8;color:#14382a}
+.tag{padding:3px 8px;border-radius:6px;font-size:12px;background:#ffe2b8;color:#14382a;font-weight:700}
 .tag.si{background:#bfe8c6}.tag.no{background:#f7c4c4}
+.chip{background:#c9ead0;color:#14382a;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700}
+.pos{color:#1d6b45;font-weight:700}.neg{color:#c0392b;font-weight:700}
+.voce{padding:10px 0;border-bottom:1px solid #8883}.voce:last-child{border:0}
+.sq{width:95px}
 </style>
 </head>
 <body>
 <main>
 <div id="testa">
   <div class="top">
-    <h1 style="margin:0;font-size:28px">App Corner &amp; Goal</h1>
+    <h1 style="margin:0;font-size:26px">App Corner &amp; Goal</h1>
     <button id="up">🔄 Aggiorna</button>
   </div>
-  <small id="agg"></small><div id="upm"></div>
+  <small id="agg"></small><div id="upm" style="font-weight:700;margin-top:4px"></div>
   <div id="giorni" class="top" style="margin-top:8px">
     <button id="prev">‹</button>
     <strong id="dtit" style="font-size:20px;text-transform:capitalize"></strong>
@@ -49,6 +55,7 @@ nav button[aria-current=page]{background:#c9ead0;color:#14382a}
   </div>
 </div>
 
+<!-- 0: PRONOSTICI CORNER -->
 <div class="pan">
   <div class="box">
     <select id="league"></select>
@@ -58,6 +65,7 @@ nav button[aria-current=page]{background:#c9ead0;color:#14382a}
   <div id="outC"></div>
 </div>
 
+<!-- 1: PRONOSTICI GOAL -->
 <div class="pan" hidden>
   <div class="box">
     <select id="leagueG"></select>
@@ -66,30 +74,44 @@ nav button[aria-current=page]{background:#c9ead0;color:#14382a}
   <div id="outG"></div>
 </div>
 
+<!-- 2: BANKROLL & PROGRESSIONI -->
 <div class="pan" hidden>
   <div id="kpi"></div>
   <div class="box">
-    <label>Bankroll (€) <input id="b0" type="number" step="any"></label>
-    <label>Puntata % <select id="perc"><option value="2">2%</option><option value="3">3%</option></select></label>
+    <label>Bankroll (€) <input id="b0" type="number" step="any" style="width:100px"></label>
+    <label>Puntata <select id="perc"><option value="2">2%</option><option value="3">3%</option></select></label>
   </div>
   <div class="box">
-    <b>Nuova giocata / Multipla</b><br>
-    <input id="bm" placeholder="Partita e giocata"> <input id="bq" type="number" step="0.01" placeholder="Quota"><br>
+    <b>Serie Step (Progressione 5 step)</b><br>
+    <select id="team"></select>
+    <input id="p0" type="number" step="0.01" placeholder="Step 1 (€)" style="width:100px">
+    <button id="pnew">Apri</button>
+    <div id="pmsg" style="font-size:14px;margin-top:4px"></div>
+    <div id="progs"></div>
+  </div>
+  <div class="box">
+    <b>Registra Giocata / Multipla</b><br>
+    <input id="bm" placeholder="Partita e giocata" style="width:65%">
+    <input id="bq" type="number" step="0.01" placeholder="Quota" style="width:30%"><br>
     <button id="leg">+ Multipla</button> <button id="add">Registra</button>
-    <div id="slip"></div><div id="msg"></div>
+    <div id="slip"></div><div id="msg" style="font-size:14px"></div>
   </div>
   <div id="bets"></div>
 </div>
 
+<!-- 3: STATISTICHE CORNER -->
 <div class="pan" hidden><div class="box" id="sqCorner"></div></div>
+
+<!-- 4: STATISTICHE GOAL -->
 <div class="pan" hidden><div class="box" id="sqGoal"></div></div>
 
+<!-- 5: DATI -->
 <div class="pan" hidden>
   <div class="box">
     <h2>Carica CSV / Ripristina</h2>
     <label class="btn">Carica CSV <input id="f" type="file" multiple accept=".csv"></label>
     <button id="clear">Svuota cache</button>
-    <div id="status"></div>
+    <div id="status" style="margin-top:6px"></div>
   </div>
   <div class="box">
     <h2>Backup dati</h2>
@@ -108,7 +130,7 @@ nav button[aria-current=page]{background:#c9ead0;color:#14382a}
   <button data-n="5"><span>💾</span>Dati</button>
 </nav>
 <script>
-const $=id=>document.getElementById(id),MIN=5,KEY='bandierina_v2';
+const $=id=>document.getElementById(id),MIN=5,KEY='bandierina_v3';
 const NAMES={E0:'Premier League',E1:'Championship',I1:'Serie A',SP1:'La Liga',D1:'Bundesliga',F1:'Ligue 1',N1:'Eredivisie'};
 const SRC={E0:'ENG_1_premier-league',E1:'ENG_2_championship',I1:'ITA_1_serie-a',SP1:'ESP_1_la-liga',D1:'GER_1_bundesliga',F1:'FRA_1_ligue-1',N1:'NED_1_eredivisie'};
 let data={played:{},next:{}},giorno=null,DAYS=[],AGG='';
@@ -128,10 +150,10 @@ function csv(t){
 
 async function aggiorna(){
   $('up').disabled=true;$('upm').textContent='Scarico dati corner e goal...';
-  const today=new Date().setHours(0,0,0,0);
+  const today=new Date().setHours(0,0,0,0),base='https://githubusercontent.com';
   await Promise.all(Object.entries(SRC).map(async([l,dir])=>{
     try{
-      const get=async f=>{const r=await fetch(`https://githubusercontent.com{dir}/${f}_2627.csv`,{cache:'no-store'});if(!r.ok)throw 0;return csv(await r.text())};
+      const get=async f=>{const r=await fetch(base+dir+'/'+f+'_2627.csv',{cache:'no-store'});if(!r.ok)throw 0;return csv(await r.text())};
       const[res,fix]=await Promise.all([get('results'),get('fixtures')]);
       for(const k of['played','next'])for(const id in data[k])if(data[k][id].l===l)delete data[k][id];
       for(const o of res){
@@ -148,7 +170,7 @@ async function aggiorna(){
   $('up').disabled=false;
   AGG=new Date().toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'});
   localStorage.setItem(KEY,JSON.stringify({when:AGG,data}));
-  $('upm').textContent='Dati aggiornati!';giorno=null;render();
+  $('upm').textContent='Dati aggiornati!';giorno=null;render();drawB();
 }
 
 function poisson(m,past,line,kX,kY,hiT,mdT){
@@ -160,8 +182,7 @@ function poisson(m,past,line,kX,kY,hiT,mdT){
   let term=Math.exp(-mu),under=term;
   for(let i=1;i<=Math.floor(line);i++){term*=mu/i;under+=term}
   const isO=under<=.5,p=Math.round((isO?1-under:under)*100);
-  const band=p>hiT?'alta':p>=mdT?'media':'bassa';
-  return{m,H,A,isO,p,avg:mu,band};
+  return{m,H,A,isO,p,avg:mu,band:p>hiT?'alta':p>=mdT?'media':'bassa'};
 }
 
 function renderStats(all){
@@ -185,6 +206,24 @@ function renderStats(all){
   $('sqGoal').innerHTML=build('gx','gy','gc',2.5,'Statistiche Goal Squadre (Fatti / Subiti)');
 }
 
+function semaforo(e){
+  const i=e.target;if(!i.classList.contains('sq'))return;
+  const q=+i.value,min=100/+i.dataset.p,o=i.parentNode.querySelector('strong');
+  o.textContent=q>1?(q>min?'🟢 Sopra la minima':'🔴 Meglio saltare'):'';
+}
+
+function cardHTML(r,line,unit,isGoal){
+  const{m,isO,p,avg,band}=r,pl=isGoal?m.gc!=null:m.c!=null;
+  const won=pl&&((isGoal?m.gc:m.c)>line)===isO;
+  const resTxt=isGoal?`${m.gx}-${m.gy}`:`${m.c} corner`;
+  const pick=`${m.h} - ${m.a}, ${isO?'Over':'Under'} ${line} ${unit}`;
+  return `<div class="box card ${isGoal?'goal':''}"><div class="top"><small>${NAMES[m.l]||m.l} ${m.t}</small><span class="tag ${pl?(won?'si':'no'):''}">${pl?(won?'Presa':'Mancata')+' ('+resTxt+')':'Da giocare'}</span></div>
+  <div class="vs"><div><b>${esc(m.h)}</b></div><div class="ring ${band}" style="--p:${p}"><div><b>${p}%</b><small>${isO?'Over':'Under'} ${line}</small></div></div><div><b>${esc(m.a)}</b></div></div>
+  <small>${unit} attesi: ${avg.toFixed(isGoal?2:1)} · Quota min: ${(100/p).toFixed(2)}</small>
+  ${pl?'':`<div style="margin-top:6px"><label>Quota Sisal <input class="sq" data-p="${p}" type="number" step="0.01"></label> <strong></strong></div>
+  <div><button onclick="quickBet(this,'${esc(pick)}',0)">Singola</button><button onclick="quickBet(this,'${esc(pick)}',1)">+ Multipla</button></div>`}</div>`;
+}
+
 function render(){
   const all=Object.values(data.played).sort((a,b)=>a.d-b.d),next=Object.values(data.next);
   const leagues=[...new Set([...all,...next].map(x=>x.l))].sort();
@@ -197,60 +236,61 @@ function render(){
   const D=new Date(giorno);
   $('dtit').textContent=D.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
   $('agg').textContent=AGG?'Aggiornato: '+AGG:'Premi Aggiorna per scaricare i dati';
+  $('status').textContent=`${all.length} partite giocate in archivio.`;
 
   const lgC=$('league').value,lineC=+$('line').value,minC=$('min').value;
   const cardsC=tutte.filter(x=>x.d===giorno&&(!lgC||x.l===lgC)).map(m=>poisson(m,all.filter(z=>z.d<m.d),lineC,'x','y',75,65)).filter(r=>r&&(minC==='all'||r.band===minC)).sort((a,b)=>b.p-a.p);
-  $('outC').innerHTML=cardsC.map(({m,isO,p,avg})=>{
-    const pl=m.c!=null,won=pl&&(m.c>lineC)===isO,pick=`${m.h} - ${m.a}, ${isO?'Over':'Under'} ${lineC} Corner`;
-    return `<div class="box card"><div class="top"><small>${NAMES[m.l]||m.l} ${m.t}</small><span class="tag ${pl?(won?'si':'no'):''}">${pl?(won?'Presa':'Mancata')+' ('+m.c+')':'Da giocare'}</span></div>
-    <div class="vs"><div><b>${esc(m.h)}</b></div><div class="ring" style="--p:${p}"><div><b>${p}%</b><small>${isO?'Over':'Under'} ${lineC}</small></div></div><div><b>${esc(m.a)}</b></div></div>
-    <small>Corner attesi: ${avg.toFixed(1)} · Quota min: ${(100/p).toFixed(2)}</small><br>
-    ${pl?'':`<button onclick="addBet('${esc(pick)}')">+ Schedina</button>`}</div>`;
-  }).join('')||'<div class="box">Nessun pronostico Corner per questo giorno/filtro.</div>';
+  $('outC').innerHTML=cardsC.map(r=>cardHTML(r,lineC,'Corner',false)).join('')||'<div class="box">Nessun pronostico Corner per questo giorno/filtro.</div>';
 
   const lgG=$('leagueG').value,minG=$('minG').value;
   const cardsG=tutte.filter(x=>x.d===giorno&&(!lgG||x.l===lgG)).map(m=>poisson(m,all.filter(z=>z.d<m.d),2.5,'gx','gy',70,60)).filter(r=>r&&(minG==='all'||r.band===minG)).sort((a,b)=>b.p-a.p);
-  $('outG').innerHTML=cardsG.map(({m,isO,p,avg})=>{
-    const pl=m.gc!=null,won=pl&&(m.gc>2.5)===isO,pick=`${m.h} - ${m.a}, ${isO?'Over':'Under'} 2.5 Goal`;
-    return `<div class="box card" style="border-top-color:#2563c9"><div class="top"><small>${NAMES[m.l]||m.l} ${m.t}</small><span class="tag ${pl?(won?'si':'no'):''}">${pl?(won?'Presa':'Mancata')+' ('+m.gx+'-'+m.gy+')':'Da giocare'}</span></div>
-    <div class="vs"><div><b>${esc(m.h)}</b></div><div class="ring" style="--p:${p}"><div><b>${p}%</b><small>${isO?'Over':'Under'} 2.5 Goal</small></div></div><div><b>${esc(m.a)}</b></div></div>
-    <small>Goal attesi: ${avg.toFixed(2)} · Quota min: ${(100/p).toFixed(2)}</small><br>
-    ${pl?'':`<button onclick="addBet('${esc(pick)}')">+ Schedina</button>`}</div>`;
-  }).join('')||'<div class="box">Nessun pronostico Goal 2.5 per questo giorno/filtro.</div>';
+  $('outG').innerHTML=cardsG.map(r=>cardHTML(r,2.5,'Goal',true)).join('')||'<div class="box">Nessun pronostico Goal 2.5 per questo giorno/filtro.</div>';
 
   renderStats(all);
 }
 
-let B=JSON.parse(localStorage.getItem('bandierina_banca_v2')||'{"b0":100,"perc":2,"bets":[]}'),slip=[];
-window.addBet=t=>{$('bm').value=t;document.querySelector('nav button[data-n="2"]').click()};
-function drawB(){
-  localStorage.setItem('bandierina_banca_v2',JSON.stringify(B));
-  $('b0').value=B.b0;$('perc').value=B.perc;
-  let prof=0;B.bets.forEach(b=>{if(b.r==='v')prof+=b.s*(b.q-1);if(b.r==='p')prof-=b.s});
-  $('kpi').innerHTML=`<div class="box"><h2>Saldo: ${(B.b0+prof).toFixed(2)} €</h2><small>Profitto: ${prof>=0?'+':''}${prof.toFixed(2)} € · Puntata std: ${(B.b0*B.perc/100).toFixed(2)} €</small></div>`;
-  $('bets').innerHTML=B.bets.map((b,i)=>`<div class="box"><div class="top"><b>${esc(b.m)} @ ${b.q}</b><span>${b.s}€</span></div>
-  ${b.r?`Esito: ${b.r==='v'?'VINTA':'PERSA'}`:`<button onclick="setR(${i},'v')">Vinta</button><button onclick="setR(${i},'p')">Persa</button>`}</div>`).reverse().join('');
-}
-window.setR=(i,r)=>{B.bets[i].r=r;drawB()};
-$('b0').onchange=e=>{B.b0=+e.target.value||0;drawB()};
-$('perc').onchange=e=>{B.perc=+e.target.value;drawB()};
-$('leg').onclick=()=>{if($('bm').value&&+$('bq').value>1){slip.push({m:$('bm').value,q:+$('bq').value});$('bm').value=$('bq').value='';$('slip').textContent='In schedina: '+slip.length}};
-$('add').onclick=()=>{
-  const list=slip.length?slip:($('bm').value&&+$('bq').value>1?[{m:$('bm').value,q:+$('bq').value}]:[]);
-  if(!list.length)return;
-  const q=list.reduce((a,b)=>a*b.q,1).toFixed(2),m=list.map(x=>x.m).join(' + '),s=+(B.b0*B.perc/100).toFixed(2);
-  B.bets.push({m,q:+q,s,r:''});slip=[];$('slip').textContent='';$('bm').value=$('bq').value='';drawB();
+let B=JSON.parse(localStorage.getItem('bandierina_banca_v3')||'{"b0":100,"perc":2,"bets":[],"prog":[]}'),slip=[];
+B.prog=B.prog||[];
+const eur=n=>n.toFixed(2).replace('.',',')+' €';
+const gain=b=>b.r==='v'?b.s*(b.q-1):b.r==='p'?-b.s:0;
+
+window.quickBet=(btn,pick,isMult)=>{
+  const q=+btn.closest('.card').querySelector('.sq').value;
+  if(!(q>1)){alert('Inserisci prima la quota Sisal nella casella sopra!');return}
+  if(isMult){slip.push({m:pick,q});$('slip').textContent='In multipla: '+slip.map(x=>x.m+' @'+x.q).join(' + ');alert('Aggiunta alla multipla!')}
+  else{const s=+(B.b0*B.perc/100).toFixed(2);B.bets.push({m:pick,q,s,r:''});drawB();alert(`Singola registrata (${eur(s)} @ ${q})`)}
 };
 
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
-  const n=+b.dataset.n;
-  document.querySelectorAll('.pan').forEach((p,i)=>p.hidden=i!==n);
-  document.querySelectorAll('nav button').forEach((x,i)=>x.setAttribute('aria-current',i===n?'page':'false'));
-  $('giorni').hidden=n>1;
+function drawB(){
+  localStorage.setItem('bandierina_banca_v3',JSON.stringify(B));
+  $('b0').value=B.b0;$('perc').value=B.perc;
+  const teams=[...new Set([...Object.values(data.played),...Object.values(data.next)].flatMap(x=>[x.h,x.a]))].sort();
+  $('team').innerHTML='<option value="">Squadra progressione</option>'+teams.map(t=>`<option>${esc(t)}</option>`).join('');
+  if(!$('p0').value&&B.b0)$('p0').value=(B.b0*B.perc/100).toFixed(2);
+
+  let prof=0,open=0;
+  B.bets.forEach(b=>{if(b.r)prof+=gain(b);else open+=b.s});
+  $('kpi').innerHTML=`<div class="box"><div style="font-size:28px;font-weight:700">${eur(B.b0+prof-open)}</div><small>Disponibili (Iniziale ${eur(B.b0)} · Profitto ${prof>=0?'+':''}${eur(prof)} · In gioco ${eur(open)})</small></div>`;
+
+  $('progs').innerHTML=B.prog.map((p,i)=>{
+    const st=B.bets.filter(b=>b.p===p.id),spent=st.reduce((t,b)=>t+b.s,0);
+    const won=st.some(b=>b.r==='v'),lost=st.filter(b=>b.r==='p').length>=5,wait=st.some(b=>!b.r);
+    const closed=won||lost||p.stop;
+    return `<div class="voce"><div class="top"><b>${esc(p.team)} (Step ${st.length}/5)</b><small>${won?'VINTA':lost?'PERSA':p.stop?'STOP':'APERTA'} · Speso ${eur(spent)}</small></div>`+
+    (closed?'':wait?'<small>Segna Vinta o Persa nello storico qui sotto per sbloccare lo step successivo.</small>':`
+    <input id="pm${i}" placeholder="Partita (es. ${esc(p.team)} - Avversario)" style="width:55%">
+button').forEach((x,i)=>x.setAttribute('aria-current',i===n?'page':'false'));
+$('giorni').hidden=n>1;
 });
 $('prev').onclick=()=>{const i=DAYS.indexOf(giorno);if(i>0){giorno=DAYS[i-1];render()}};
 $('next').onclick=()=>{const i=DAYS.indexOf(giorno);if(i>=0&&i<DAYS.length-1){giorno=DAYS[i+1];render()}};
-h(e){$('bkm').textContent='Errore formato'}};
+$('cal').onchange=e=>{if(e.target.value){giorno=stamp(e.target.value);render()}};
+['league','line','min','leagueG','minG'].forEach(id=>$(id).onchange=render);
+$('outC').oninput=semaforo;$('outG').oninput=semaforo;
+$('up').onclick=aggiorna;
+$('clear').onclick=()=>{localStorage.removeItem(KEY);location.reload()};
+$('exp').onclick=()=>{$('bk').value=JSON.stringify({data,B})};
+$('imp').onclick=()=>{try{const o=JSON.parse($('bk').value);if(o.data)data=o.data;if(o.B)B=o.B;render();drawB();$('bkm').textContent='Ripristinato!'}catch(e){$('bkm').textContent='Errore formato'}};
 $('f').onchange=async e=>{
 for(const f of e.target.files){
 for(const o of csv(await f.text())){
@@ -260,6 +300,9 @@ const item={l:o.Div,d,h:o.HomeTeam,a:o.AwayTeam,x,y,c:(x!=null&&y!=null)?x+y:nul
 if(item.c!=null||item.gc!=null)data.played[[item.l,d,item.h,item.a].join('|')]=item;else data.next[[item.l,d,item.h,item.a].join('|')]=item;
 }
 }
-localStorage.setItem(KEY,JSON.stringify({when:'CSV locale',data}));render();
+localStorage.setItem(KEY,JSON.stringify({when:'CSV locale',data}));render();drawB();
 };
 render();drawB();
+</script>
+</body>
+</html>
